@@ -4,10 +4,11 @@
 // El mismo atardecer sobre el mar que la pirámide, más claro. La esfera muestra el horizonte
 // dado vuelta, como una bola de vidrio. Las burbujas son espejos: una esfera espejada se ve igual
 // desde cualquier ángulo, así que cada una es la misma imagen del cielo, armada una sola vez.
-// Al bajar por la sección, el enjambre recorre las formaciones del reel (anillo, columna, disco,
-// estela); late apenas a tempo de house y se aparta del puntero.
+// Al llegar a la sección el enjambre arma el anillo y después pasa solo, una vez, por las otras
+// formaciones del reel (columna, disco, estela) y vuelve al anillo; late apenas a tempo de house
+// y se aparta del puntero. No hace falta seguir bajando para ver nada.
 // Se frena fuera de pantalla y con la pestaña oculta.
-// Con "reducir movimiento" queda en el anillo, girando lento, sin latir ni seguir el scroll.
+// Con "reducir movimiento" queda en el anillo, girando lento, sin latir ni hacer el paseo.
 
 import { bucleVisible } from "@/lib/bucleLienzo";
 
@@ -48,7 +49,8 @@ export interface Enjambre {
 const DISPERSA = 0, ANILLO = 1, COLUMNA = 2, DISCO = 3, ESTELA = 4;
 
 /**
- * El recorrido de la sección va de 0 (asoma desde abajo) a 1 (queda fija arriba) y de ahí a 5 (termina).
+ * El recorrido va de 0 (la sección asoma desde abajo) a 1 (llegó arriba: queda el anillo) siguiendo
+ * al scroll, y de 1 a 5 solo, con el tiempo: el paseo por las formaciones, que termina otra vez en el anillo.
  * Cada parada: [recorrido, formación].
  */
 const PARADAS: [number, number][] = [
@@ -60,9 +62,22 @@ const PARADAS: [number, number][] = [
   [4.2, ESTELA],
   [5, ANILLO],
 ];
-/** Desde qué punto del recorrido aparece cada parte del texto */
-export const PASOS_TEXTO = [0.75, 1.9, 2.7, 3.6];
-export const RECORRIDO_TOTAL = 5;
+const RECORRIDO_TOTAL = 5;
+/** Con cuánta sección a la vista (0 a 1) se la da por llegada: desde ahí corre el reloj del texto */
+const LLEGO = 0.85;
+/** Cuánto avanza el paseo por segundo: el anillo queda 2 s y la vuelta entera dura unos 13 s */
+const PASEO_POR_SEGUNDO = 0.3;
+/**
+ * Cuándo entra cada parte del texto. El título, apenas asoma la sección. El lineup, quien cierra y la
+ * bajada entran solos y en ese orden al llegar, sin tener que seguir bajando.
+ * `llegada`: cuánta sección hay a la vista (0 a 1). `segundos`: desde que se llegó.
+ */
+export const PASOS_TEXTO: { llegada: number; segundos: number }[] = [
+  { llegada: 0.75, segundos: 0 },
+  { llegada: LLEGO, segundos: 0.25 },
+  { llegada: LLEGO, segundos: 0.7 },
+  { llegada: LLEGO, segundos: 1.1 },
+];
 
 const entre01 = (x: number) => Math.max(0, Math.min(1, x));
 const suave = (x: number) => x * x * (3 - 2 * x);
@@ -186,10 +201,11 @@ export function iniciarEnjambre(
   canvas: HTMLCanvasElement,
   opciones: {
     medir: () => MedidasDot;
-    /** El recorrido de la sección en este momento, de 0 a RECORRIDO_TOTAL */
-    leerRecorrido: () => number;
+    /** Cuánta sección hay a la vista en este momento: de 0 (asoma desde abajo) a 1 (llegó arriba) */
+    leerLlegada: () => number;
     suave: boolean;
-    alAvanzar?: (recorrido: number) => void;
+    /** En cada cuadro: la llegada (0 a 1) y los segundos que pasaron desde que se llegó */
+    alAvanzar?: (llegada: number, segundos: number) => void;
   }
 ): Enjambre {
   const ctx = canvas.getContext("2d");
@@ -401,6 +417,8 @@ export function iniciarEnjambre(
 
   let puntero: [number, number] | null = null;
   let recorrido = 0;
+  /** Segundos con la sección ya llegada (hace entrar el texto) y avance del paseo por las formaciones (0 a 4) */
+  let enEscena = 0, paseo = 0;
   let tPrevio = 0;
   const TEMPO = 60 / 124; // house
 
@@ -410,10 +428,15 @@ export function iniciarEnjambre(
     tPrevio = t;
     const { cx, cy, radio: R, horizonte } = m;
 
-    // El recorrido sigue al scroll con un poco de inercia, así un salto se ve como un vuelo
-    const objetivo = Math.max(0, Math.min(RECORRIDO_TOTAL, opciones.leerRecorrido()));
+    // La llegada sigue al scroll. Una vez arriba, el paseo por las formaciones avanza solo, con el tiempo
+    // (y solo mientras la escena se ve y no está en pausa). Con un poco de inercia, un salto se ve como un vuelo.
+    const llegada = entre01(opciones.leerLlegada());
+    const arriba = llegada >= 0.999;
+    if (llegada >= LLEGO) enEscena += dt;
+    if (arriba && !modoSuave) paseo = Math.min(RECORRIDO_TOTAL - 1, paseo + dt * PASEO_POR_SEGUNDO);
+    const objetivo = arriba ? 1 + paseo : llegada;
     recorrido += (objetivo - recorrido) * Math.min(1, dt * 5);
-    opciones.alAvanzar?.(objetivo);
+    opciones.alAvanzar?.(llegada, enEscena);
 
     let desde = ANILLO, hacia = ANILLO, tramo = 1;
     if (!modoSuave) {
@@ -493,7 +516,7 @@ export function iniciarEnjambre(
 
   // Corre solo en pantalla, con la pestaña visible y sin pausa, a 60 cuadros por segundo como máximo
   medir();
-  recorrido = Math.max(0, Math.min(RECORRIDO_TOTAL, opciones.leerRecorrido()));
+  recorrido = entre01(opciones.leerLlegada());
   cuadro(0);
   const bucle = bucleVisible(canvas, cuadro);
 

@@ -126,5 +126,14 @@ export const equipo: { antetitulo: string; titulo: string; areas: { nombre: stri
         { nombre: "Santiago Miñoz", rol: "VJ / LJ" },
       ],
     },
+    {
+      // Una persona puede estar en más de un área: acá se repiten tres de la cabina
+      nombre: "Técnica",
+      personas: [
+        { nombre: "Diego Fernandez", rol: "" },
+        { nombre: "Facundo Fernandez", rol: "" },
+        { nombre: "Facundo Ercoles", rol: "" },
+      ],
+    },
   ],
 };

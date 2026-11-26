@@ -453,9 +453,8 @@
   }
 }
 
-/* DOT con movimiento: la sección es un recorrido de 2,6 pantallas con la escena fija,
-   y el texto entra de a partes mientras se baja. Sin JavaScript o con "reducir movimiento", una pantalla. */
-.dot-recorrido.dot-guiado { height: 260svh; }
+/* DOT con movimiento: una sola pantalla. El texto entra de a partes, solo, al llegar a la sección
+   (lo marca DotAniversario con `.visto`). Sin JavaScript o con "reducir movimiento", todo a la vista desde el inicio. */
 .dot-paso { transition: opacity 0.9s var(--curva-entrada), transform 0.9s var(--curva-entrada); }
 .dot-guiado .dot-paso:not(.visto) { opacity: 0; transform: translateY(16px); }
 .dot-linea + .dot-linea { transition-delay: 0.12s; }
@@ -637,17 +636,17 @@
   from { opacity: 0; letter-spacing: 1.2em; padding-left: 1.2em; }
   to { opacity: 1; letter-spacing: 0.55em; padding-left: 0.55em; }
 }
+/* Solo opacidad y escala. No animar `filter` acá: con un desenfoque que entra y sale, Safari y Chrome de
+   iPhone dejan el logo dibujado como un rectángulo blanco. La sombra del logo es la fija de `.aniv-marca`. */
 @keyframes anivAterriza {
   from {
     opacity: 0;
     transform: scale(1.45);
-    filter: blur(18px) drop-shadow(0 4px 18px color-mix(in srgb, var(--negro) 70%, transparent));
   }
   35% { opacity: 1; }
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0) drop-shadow(0 4px 18px color-mix(in srgb, var(--negro) 70%, transparent));
   }
 }
 @keyframes anivSeparar {
