@@ -33,8 +33,8 @@ export const lineas: Record<LineaId, Linea> = {
   eventos: {
     nombre: "Eventos privados",
     mail: "eventos@keops.ar",
-    whatsapp: "5493541579786",
-    whatsappVisible: "+54 9 3541 579786",
+    whatsapp: "5493541565594",
+    whatsappVisible: "+54 9 3541 565594",
     mensaje: "Hola, me gustaría consultar sobre eventos en Keops",
   },
   academia: {

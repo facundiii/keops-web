@@ -36,7 +36,7 @@ El sitio de Keops (keops.ar) presenta el boliche de Villa Carlos Paz, Córdoba, 
   | --- | --- | --- |
   | Disco y Fusion | rrpp@keops.ar | +54 9 3541 637856 |
   | Egresados | egresados@keops.ar | +54 9 3541 580808 |
-  | Eventos privados | eventos@keops.ar | +54 9 3541 579786 |
+  | Eventos privados | eventos@keops.ar | +54 9 3541 565594 |
   | Academia | a completar | a completar |
 
 - **Instagram por página:** @keopsprimarios (Egresados primario), @keopsecundarios (Egresados secundario), @keopsoficial (resto del sitio).
